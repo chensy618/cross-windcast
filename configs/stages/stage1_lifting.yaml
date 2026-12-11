@@ -2,4 +2,4 @@
 seeds: [0, 1, 2]
 variants:
   crop: []
-  linear: [model.lifting.kind=linear, model.aux.lifting=linear]
+  linear: [model.lifting.kind=linear]

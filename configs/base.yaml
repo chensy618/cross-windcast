@@ -26,7 +26,7 @@ model:
   latent: {res_km: 5.0}        # fixed latent grid: 149 x 172 cells (or {ny: .., nx: ..})
   width: 32
   lifting: {kind: crop, modes: [48, 48], extension: mirror, factorization: full}
-  aux: {channels: 16, lifting: crop, modes: [48, 48], extension: mirror, factorization: full}
+  aux: {channels: 16, encoder: cnn, hidden: 32}   # terrain encoder: cnn | linear | crop (+ modes, ...)
   fusion: {kind: concat}
   backbone: {name: resnet, depth: 4, residual: false}
   decoder: {kind: crop, channels: 32, modes: [48, 48], extension: mirror, factorization: depthwise}

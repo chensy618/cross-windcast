@@ -18,7 +18,7 @@ def small(**over):
     c["latent"] = {"res_km": 20.0}                   # 37 x 43 latent cells (near_resolution)
     c["width"] = 8
     c["lifting"]["modes"] = [8, 8]
-    c["aux"].update(channels=4, modes=[8, 8])
+    c["aux"].update(channels=4, hidden=8)
     c["decoder"].update(channels=8, modes=[8, 8])
     c["backbone"] = {"name": "resnet", "depth": 1}
     c["head"] = {"hidden": 8, "layers": 1, "extras": []}
@@ -52,7 +52,15 @@ def run(cfg, query=None, n_extra=0):
 
 @pytest.mark.parametrize("kind", ["crop", "linear"])
 def test_lifting(kind):
-    assert run(small(**{"lifting.kind": kind, "aux.lifting": kind})).shape == (2, 2, 149, 172)
+    assert run(small(**{"lifting.kind": kind})).shape == (2, 2, 149, 172)
+
+
+@pytest.mark.parametrize("encoder", ["cnn", "linear", "crop"])
+def test_terrain_encoder(encoder):
+    aux = {"channels": 4, "encoder": encoder, "hidden": 8}
+    if encoder == "crop":
+        aux.update(modes=[8, 8])
+    assert run(small(aux=aux)).shape == (2, 2, 149, 172)
 
 
 @pytest.mark.parametrize("kind", ["concat", "add", "gating", "attention"])

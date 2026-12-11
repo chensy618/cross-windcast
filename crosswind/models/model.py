@@ -2,7 +2,7 @@
 
     x  (MEPS + AROME-Arctic, 4 fields each, any grid of the domain)
       -> lifting (crop | linear)            -> z on the fixed latent grid
-    terrain + time -> AuxEncoder            -> a on the latent grid
+    terrain + time -> AuxEncoder (cnn)      -> a on the latent grid
       -> fusion(z, a)                       (concat | add | gating | attention)
       -> backbone                           (identity | resnet | unet | fno | ufno | uno)
       -> decoder(query)                     (crop | interp | gno) at any Grid / points
@@ -56,7 +56,7 @@ class CrossWind(nn.Module):
         self.lift = build_lifting(L.pop("kind"), n_in, C, self.latent, **L)
         A = dict(cfg["aux"])
         Ca = A.pop("channels")
-        self.aux = AuxEncoder(n_terrain, n_time, Ca, self.latent, lifting=A.pop("lifting"), **A)
+        self.aux = AuxEncoder(n_terrain, n_time, Ca, self.latent, encoder=A.pop("encoder"), **A)
         Fu = dict(cfg["fusion"])
         self.fusion = build_fusion(Fu.pop("kind"), C, Ca, **Fu)
         Bb = dict(cfg["backbone"])

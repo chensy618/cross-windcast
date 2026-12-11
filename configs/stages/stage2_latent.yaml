@@ -6,5 +6,5 @@ variants:
   grid2.5km: [model.latent.res_km=2.5]
   width16: [model.width=16]
   width64: [model.width=64]
-  modes24: ["model.lifting.modes=[24,24]", "model.aux.modes=[24,24]", "model.decoder.modes=[24,24]"]
-  modes96: ["model.lifting.modes=[96,96]", "model.aux.modes=[96,96]", "model.decoder.modes=[96,96]"]
+  modes24: ["model.lifting.modes=[24,24]", "model.decoder.modes=[24,24]"]
+  modes96: ["model.lifting.modes=[96,96]", "model.decoder.modes=[96,96]"]

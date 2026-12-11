@@ -5,7 +5,7 @@ model:
   latent: {res_km: 20.0}
   width: 8
   lifting: {modes: [8, 8]}
-  aux: {channels: 4, modes: [8, 8]}
+  aux: {channels: 4, hidden: 8}
   decoder: {channels: 8, modes: [8, 8]}
   backbone: {depth: 1}
   head: {hidden: 16, layers: 1}
