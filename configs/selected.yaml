@@ -1,0 +1,5 @@
+# The configuration carried from stage to stage ("optimize one component at a time"): after
+# each stage, copy the winning overrides (chosen on the validation split only) here; the
+# next stage sweeps on top of this file.
+inherit: base.yaml
+name: selected

@@ -1,0 +1,9 @@
+# Stage 4 — intermediate network on the latent grid
+seeds: [0, 1, 2]
+variants:
+  identity: [model.backbone.name=identity]
+  resnet: [model.backbone.name=resnet]
+  unet: [model.backbone.name=unet]
+  fno: [model.backbone.name=fno]
+  ufno: [model.backbone.name=ufno]
+  uno: [model.backbone.name=uno]

@@ -1,0 +1,56 @@
+# WindCast v2 — initial baseline: CROP lifting, concatenation fusion, ResNet, CROP projection,
+# pointwise head; grid-only supervision on MET Nordic v4 at 1 km. Every experiment inherits
+# this file and changes one component (configs/experiments/).
+name: baseline
+
+data:
+  root: /cluster/work/projects/nn8106k/siyan/windcast            # WindCast v1 caches (read only)
+  out_root: /cluster/work/projects/nn8106k/siyan/cross-windcast   # targets, terrain, stats, runs
+  regional: cache/multimodel_2024-03-01_2026-11-14_lam            # .npz + _grid.npy (N, L, 2, 9, 299, 345)
+  models: [meps, arome_arctic]
+  fields: [10u, 10v, 2t, msl]
+  leads: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66]
+  target: target/metnordic_1km                                    # scripts/build_target.py
+  target_res_km: 1.0
+  terrain: static/terrain_1km.npz                                 # scripts/build_terrain.py
+  terrain_fields: all                                             # or a list of descriptor names
+  # The 1 km MET Nordic window over the whole domain exists from 2025-04-01 (metnordic_st).
+  splits:
+    train: [2025-04-01, 2026-02-28]
+    val: [2026-03-01, 2026-05-31]
+    test: [2026-06-01, 2026-11-14]
+  station_groups: 5            # spatial groups of the 99 stations (k-means on x / y)
+  holdout_groups: []           # groups never used for training (stage 8 station supervision)
+
+model:
+  latent: {res_km: 5.0}        # fixed latent grid: 149 x 172 cells (or {ny: .., nx: ..})
+  width: 32
+  lifting: {kind: crop, modes: [48, 48], extension: mirror, factorization: full}
+  aux: {channels: 16, lifting: crop, modes: [48, 48], extension: mirror, factorization: full}
+  fusion: {kind: concat}
+  backbone: {name: resnet, depth: 4, residual: false}
+  decoder: {kind: crop, channels: 32, modes: [48, 48], extension: mirror, factorization: depthwise}
+  head: {hidden: 64, layers: 2, extras: []}   # extras: [base] and / or [terrain]
+  zero_init_head: false
+
+objective: direct              # direct | residual (against the MEPS / AROME-Arctic mean wind)
+
+train:
+  seed: 0
+  epochs: 30
+  batch_size: 4
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  num_workers: 6
+  amp: bf16                    # bf16 | none (spectral parts always run in float32)
+  grad_clip: 1.0
+  station_weight: 0.0          # > 0: joint grid + station supervision (stage 8)
+  max_train_batches: null      # cap per epoch (smoke tests)
+  max_val_batches: null
+
+eval:
+  resolutions_km: [5.0, 2.5, 1.0, 0.5, 0.1]
+  fine_window: [-100.0, 130.0, 100.0, 100.0]  # x_min, y_min, width, height (km): Tromso / Kvaloya / Senja-east,
+                                            # snapped to 5 km cells; used for every resolution (100 m: 1000 x 1000)
+  common_res_km: 5.0                        # discretization-consistency grid
+  high_wind_ms: 10.8                        # strong breeze and above

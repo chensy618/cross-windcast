@@ -1,0 +1,8 @@
+# Stage 3 — feature fusion of the terrain / time features
+seeds: [0, 1, 2]
+variants:
+  concat: [model.fusion.kind=concat]
+  add: [model.fusion.kind=add]
+  gating: [model.fusion.kind=gating]
+  attention: [model.fusion.kind=attention]
+  no_terrain: [data.terrain_fields=[]]

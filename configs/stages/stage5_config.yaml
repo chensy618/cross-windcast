@@ -1,0 +1,7 @@
+# Stage 5 — network configuration: depth, width, residual connection
+seeds: [0, 1, 2]
+variants:
+  depth2: [model.backbone.depth=2]
+  depth4: [model.backbone.depth=4]
+  depth8: [model.backbone.depth=8]
+  residual: [model.backbone.residual=true]

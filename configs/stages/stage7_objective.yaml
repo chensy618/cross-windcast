@@ -1,0 +1,7 @@
+# Stage 7 — learning objective: direct prediction vs residual correction of the MEPS /
+# AROME-Arctic mean; and the per-query extras of the head (fine-scale path)
+seeds: [0, 1, 2]
+variants:
+  direct: [objective=direct]
+  residual: [objective=residual, model.zero_init_head=true]
+  residual_extras: [objective=residual, model.zero_init_head=true, "model.head.extras=[base,terrain]"]

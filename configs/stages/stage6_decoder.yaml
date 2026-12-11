@@ -1,0 +1,6 @@
+# Stage 6 — projection / decoder
+seeds: [0, 1, 2]
+variants:
+  crop: [model.decoder.kind=crop]
+  interp: [model.decoder.kind=interp]
+  gno: [model.decoder.kind=gno, model.decoder.radius_km=12.0]

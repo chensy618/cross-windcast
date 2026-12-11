@@ -1,0 +1,16 @@
+[project]
+name = "crosswind"
+version = "0.1.0"
+description = "WindCast v2: regional-only, terrain-conditioned cross-resolution downscaling of 10 m wind"
+requires-python = ">=3.11"
+dependencies = ["torch>=2.4", "numpy", "scipy", "pandas", "pyyaml", "netCDF4", "pyproj"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["crosswind*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

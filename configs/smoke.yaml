@@ -1,0 +1,20 @@
+# CPU / short smoke test of the whole pipeline (tiny model, two batches per epoch).
+inherit: base.yaml
+name: smoke
+model:
+  latent: {res_km: 20.0}
+  width: 8
+  lifting: {modes: [8, 8]}
+  aux: {channels: 4, modes: [8, 8]}
+  decoder: {channels: 8, modes: [8, 8]}
+  backbone: {depth: 1}
+  head: {hidden: 16, layers: 1}
+train:
+  epochs: 2
+  batch_size: 2
+  num_workers: 0
+  amp: none
+  max_train_batches: 2
+  max_val_batches: 2
+eval:
+  resolutions_km: [5.0, 2.5, 1.0, 0.5]

@@ -1,0 +1,5 @@
+# Stage 1 — spectral lifting: linear (resample + MLP) vs CROP lifting
+seeds: [0, 1, 2]
+variants:
+  crop: []
+  linear: [model.lifting.kind=linear, model.aux.lifting=linear]

@@ -1,0 +1,10 @@
+# Stage 8 — supervision: grid only; station fine-tuning of the grid model; joint grid + station.
+# Station groups in holdout_groups are never trained on and give the unseen-station scores.
+# {seed} / {out_root} are filled in by scripts/launch_stage.py; run `grid_*` first.
+seeds: [0]
+folds: [0, 1, 2, 3, 4]          # each variant is run once per held-out station group
+variants:
+  grid: ["data.holdout_groups=[{fold}]"]
+  finetune: ["data.holdout_groups=[{fold}]", "train.init_from={out_root}/runs/stage8/grid_f{fold}/seed{seed}/best.pt",
+             train.grid_weight=0.0, train.station_weight=1.0, train.lr=1.0e-4, train.epochs=10]
+  joint: ["data.holdout_groups=[{fold}]", train.station_weight=1.0]
