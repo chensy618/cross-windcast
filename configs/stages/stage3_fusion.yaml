@@ -7,4 +7,3 @@ variants:
   attention: [model.fusion.kind=attention]
   no_terrain: [data.terrain_fields=[]]
   terrain_linear: [model.aux.encoder=linear]          # terrain encoder (default cnn)
-  terrain_crop: [model.aux.encoder=crop, "model.aux.modes=[48,48]"]

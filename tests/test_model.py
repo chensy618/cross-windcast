@@ -55,11 +55,9 @@ def test_lifting(kind):
     assert run(small(**{"lifting.kind": kind})).shape == (2, 2, 149, 172)
 
 
-@pytest.mark.parametrize("encoder", ["cnn", "linear", "crop"])
+@pytest.mark.parametrize("encoder", ["cnn", "linear"])
 def test_terrain_encoder(encoder):
     aux = {"channels": 4, "encoder": encoder, "hidden": 8}
-    if encoder == "crop":
-        aux.update(modes=[8, 8])
     assert run(small(aux=aux)).shape == (2, 2, 149, 172)
 
 

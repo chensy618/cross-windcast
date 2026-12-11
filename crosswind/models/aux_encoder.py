@@ -8,7 +8,6 @@ Terrain encoders (model.aux.encoder):
             retained Fourier modes. The terrain is fixed at 1 km, so it needs no
             resolution invariance.
     linear  area mean to the latent grid + pointwise MLP
-    crop    CROP spectral lifting (as the forecasts)
 Time features (lead / 66, hour and day-of-year sin / cos) are embedded by an MLP and added
 to every latent cell.
 """
@@ -19,7 +18,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from crosswind.grid import Grid
-from crosswind.models.lifting import build_lifting
+from crosswind.models.lifting import LinearLifting
 
 
 class TerrainCNN(nn.Module):
@@ -46,9 +45,10 @@ class AuxEncoder(nn.Module):
         if n_terrain:
             if encoder == "cnn":
                 self.terrain = TerrainCNN(n_terrain, cout, latent, **kw)
+            elif encoder == "linear":
+                self.terrain = LinearLifting(n_terrain, cout, latent, **kw)
             else:
-                self.terrain = build_lifting(encoder, n_terrain, cout, latent,
-                                             **{k: v for k, v in kw.items() if k != "hidden" or encoder == "linear"})
+                raise ValueError(f"unknown terrain encoder {encoder!r} (cnn | linear)")
         self.time = nn.Sequential(nn.Linear(n_time, cout), nn.GELU(), nn.Linear(cout, cout))
         self.out = nn.Sequential(nn.GELU(), nn.Conv2d(cout, cout, 1))
         self.latent = latent
