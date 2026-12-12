@@ -11,3 +11,9 @@ def to_plane(lon, lat) -> np.ndarray:
     """Longitude / latitude in degrees, any shape -> plane x / y in km, shape (..., 2)."""
     x, y = _fwd.transform(np.asarray(lon), np.asarray(lat))
     return np.stack([x, y], axis=-1) / 1000.0
+
+
+def from_plane(x_km, y_km):
+    """Plane x / y in km, any shape -> (longitude, latitude) in degrees."""
+    inv = Transformer.from_crs(PROJ4, "EPSG:4326", always_xy=True)
+    return inv.transform(np.asarray(x_km) * 1000.0, np.asarray(y_km) * 1000.0)
