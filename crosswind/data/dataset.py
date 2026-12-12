@@ -44,17 +44,22 @@ class Sources:
         self.stats_path = out / "stats" / f"stats_{config_hash({k: dcfg[k] for k in ('regional', 'models', 'fields', 'leads', 'target', 'splits')})}.json"
 
     def samples(self, split: str) -> np.ndarray:
-        a, b = self.cfg["splits"][split]
-        a, b = pd.Timestamp(a), pd.Timestamp(b) + pd.Timedelta(hours=23)
+        """A split is one [start, end] range or a list of them; init and valid time of a
+        sample fall inside the same range."""
+        ranges = self.cfg["splits"][split]
+        if not isinstance(ranges[0], (list, tuple)):
+            ranges = [ranges]
         R = self.regional
         out = []
-        for n, t0 in enumerate(R.inits):
-            if not R.keep[n] or not (a <= t0 <= b):
-                continue
-            for li, ld in enumerate(R.leads):
-                vt = t0 + pd.Timedelta(hours=ld)
-                if vt <= b and self.target.has(vt):
-                    out.append((n, li))
+        for a, b in ranges:
+            a, b = pd.Timestamp(a), pd.Timestamp(b) + pd.Timedelta(hours=23)
+            for n, t0 in enumerate(R.inits):
+                if not R.keep[n] or not (a <= t0 <= b):
+                    continue
+                for li, ld in enumerate(R.leads):
+                    vt = t0 + pd.Timedelta(hours=ld)
+                    if vt <= b and self.target.has(vt):
+                        out.append((n, li))
         return np.array(out, np.int64).reshape(-1, 2)
 
     def stats(self, max_samples: int = 400) -> dict:

@@ -14,13 +14,15 @@ data:
   target_res_km: 1.0
   terrain: static/terrain_1km.npz                                 # scripts/build_terrain.py
   terrain_fields: all                                             # or a list of descriptor names
-  # The 1 km MET Nordic window over the whole domain exists from 2025-04-01 (metnordic_st).
+  # The 1 km MET Nordic window over the whole domain exists from 2025-04-01 (metnordic_st), on
+  # disk 2025-04-01..2025-09-15 and 2026-04-01..2026-11-17 (no winter yet). A split is one
+  # [start, end] range or a list of them.
   splits:
-    train: [2025-04-01, 2026-02-28]
-    val: [2026-03-01, 2026-05-31]
-    test: [2026-06-01, 2026-11-14]
+    train: [[2025-04-01, 2025-09-30], [2026-04-01, 2026-07-31]]
+    val: [2026-08-01, 2026-09-30]
+    test: [2026-10-01, 2026-11-14]
   station_groups: 5            # spatial groups of the 99 stations (k-means on x / y)
-  holdout_groups: []           # groups never used for training (stage 8 station supervision)
+  holdout_groups: [0]          # groups never used for training: the unseen-station scores
 
 model:
   latent: {res_km: 5.0}        # fixed latent grid: 149 x 172 cells (or {ny: .., nx: ..})
@@ -44,12 +46,12 @@ train:
   num_workers: 6
   amp: bf16                    # bf16 | none (spectral parts always run in float32)
   grad_clip: 1.0
-  station_weight: 0.0          # > 0: joint grid + station supervision (stage 8)
+  station_weight: 1.0          # > 0: joint grid + station supervision (0: grid only)
   max_train_batches: null      # cap per epoch (smoke tests)
   max_val_batches: null
 
 eval:
-  resolutions_km: [5.0, 2.5, 1.0, 0.5, 0.1]
+  resolutions_km: [5.0, 2.5, 1.0, 0.5, 0.3, 0.1]   # 0.3 does not divide the domain: window only
   fine_window: [-100.0, 130.0, 100.0, 100.0]  # x_min, y_min, width, height (km): Tromso / Kvaloya / Senja-east,
                                             # snapped to 5 km cells; used for every resolution (100 m: 1000 x 1000)
   common_res_km: 5.0                        # discretization-consistency grid
