@@ -30,13 +30,14 @@ import numpy as np
 import pandas as pd
 import torch
 
+from crosswind.config import checkpoint_path
 from crosswind.data.dataset import time_features
 from crosswind.grid import DOMAIN, Grid, sample
 from crosswind.train import build
 
 
 def load_run(run: Path, device):
-    ck = torch.load(run / "best.pt", map_location="cpu", weights_only=False)
+    ck = torch.load(checkpoint_path(run), map_location="cpu", weights_only=False)
     cfg = ck["cfg"]
     src, stats, _, model, runner = build(cfg, device, splits=())
     model.load_state_dict(ck["model"])

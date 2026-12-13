@@ -33,6 +33,7 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from crosswind.config import checkpoint_path  # noqa: E402
 from crosswind.data.dataset import WindDataset  # noqa: E402
 from crosswind.train import build  # noqa: E402
 
@@ -83,7 +84,7 @@ def main():
     args = ap.parse_args()
     run = Path(args.run)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ck = torch.load(run / "best.pt", map_location="cpu", weights_only=False)
+    ck = torch.load(checkpoint_path(run), map_location="cpu", weights_only=False)
     cfg = ck["cfg"]
     src, stats, _, model, runner = build(cfg, device, splits=())
     model.load_state_dict(ck["model"])

@@ -42,3 +42,18 @@ def load_config(path: str | Path, overrides: list[str] | None = None) -> dict:
 
 def config_hash(cfg: dict, n: int = 8) -> str:
     return hashlib.sha1(json.dumps(cfg, sort_keys=True, default=str).encode()).hexdigest()[:n]
+
+
+def checkpoint_path(run: str | Path) -> Path:
+    """The checkpoint a run is evaluated with: <run>/<train.select>.pt (best | last).
+
+    Runs written before train.select existed have only best.pt.
+    """
+    run = Path(run)
+    cfg_file = run / "config.yaml"
+    select = "best"
+    if cfg_file.exists():
+        select = (yaml.safe_load(cfg_file.read_text()).get("train") or {}).get("select", "best")
+    if select not in ("best", "last"):
+        raise ValueError(f"train.select must be best or last, got {select!r}")
+    return run / f"{select}.pt"

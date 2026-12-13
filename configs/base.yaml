@@ -47,6 +47,7 @@ train:
   amp: bf16                    # bf16 | none (spectral parts always run in float32)
   grad_clip: 1.0
   station_weight: 1.0          # > 0: joint grid + station supervision (0: grid only)
+  select: last                 # checkpoint used downstream: last (final epoch) | best (min val objective)
   max_train_batches: null      # cap per epoch (smoke tests)
   max_val_batches: null
 

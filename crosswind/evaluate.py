@@ -30,6 +30,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from crosswind.config import checkpoint_path
 from crosswind.data.dataset import WindDataset
 from crosswind.data.sources import save_json
 from crosswind.grid import DOMAIN, Grid, sample
@@ -75,7 +76,7 @@ def main():
     ap.add_argument("--batch-size", type=int, default=2)
     args = ap.parse_args()
     run = Path(args.run)
-    ck = torch.load(run / "best.pt", map_location="cpu", weights_only=False)
+    ck = torch.load(checkpoint_path(run), map_location="cpu", weights_only=False)
     cfg = ck["cfg"]
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     src, stats, _, model, runner = build(cfg, device, splits=())

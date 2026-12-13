@@ -5,8 +5,9 @@
 
 Writes OUT_ROOT/runs/<name>/seed<k>/: config.yaml, history.json, best.pt (best validation
 value of the training objective: the grid loss, plus the weighted station loss with
-train.station_weight > 0) and summary.json (parameters, peak GPU memory, time per epoch,
-best epoch). Model selection uses the validation split only.
+train.station_weight > 0), last.pt (the final epoch) and summary.json (parameters, peak GPU memory, time per epoch,
+best epoch). train.select (best | last) names the checkpoint that evaluate, predict and
+compare_v1 load. Model selection uses the validation split only.
 """
 from __future__ import annotations
 
@@ -118,13 +119,15 @@ def main():
         hist.append(rec)
         print(f"ep {ep:3d} train {rec['train_loss']:.4f} val {val['objective_loss']:.4f} (grid {val['grid_loss']:.4f}) "
               f"rmse_vec {val.get('rmse_vec', float('nan')):.3f} m/s  {rec['time_total_s']:.0f} s", flush=True)
+        ck = {"model": model.state_dict(), "epoch": ep, "cfg": cfg, "stats": stats}
         if val["objective_loss"] < best:
             best = val["objective_loss"]
-            torch.save({"model": model.state_dict(), "epoch": ep, "cfg": cfg, "stats": stats}, out / "best.pt")
+            torch.save(ck, out / "best.pt")
+        torch.save(ck, out / "last.pt")
         save_json(out / "history.json", hist)
     save_json(out / "summary.json", {
         "name": cfg["name"], "seed": T["seed"], "parameters": n_par, "best_val_loss": best,
-        "best_epoch": int(np.argmin([h["val_objective_loss"] for h in hist])),
+        "best_epoch": int(np.argmin([h["val_objective_loss"] for h in hist])), "select": T.get("select", "best"),
         "peak_gpu_mem_gb": torch.cuda.max_memory_allocated() / 1e9 if device.type == "cuda" else None,
         "mean_epoch_train_s": float(np.mean([h["time_train_s"] for h in hist]))})
 
